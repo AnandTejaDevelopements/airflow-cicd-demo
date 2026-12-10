@@ -1,0 +1,41 @@
+
+name: Deploy to QA
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qa-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy-qa:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run basic checks
+        run: |
+          python -m compileall -q scripts tests
+          python -m unittest discover -s tests
+
+      - name: Promote main to QA
+        run: |
+          git fetch origin main release/qa
+          git push origin \
+            refs/remotes/origin/main:refs/heads/release/qa
+
+      - name: Deployment summary
+        run: |
+          echo "QA branch updated"
+          git rev-parse HEAD

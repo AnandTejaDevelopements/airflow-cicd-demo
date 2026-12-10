@@ -1,0 +1,46 @@
+
+name: Promote to Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  promote-prod:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Promote QA commit to production
+        run: |
+          git fetch origin release/qa release/prod
+
+          QA_SHA=$(git rev-parse origin/release/qa)
+          PROD_SHA=$(git rev-parse origin/release/prod)
+
+          echo "QA commit: $QA_SHA"
+          echo "Current production: $PROD_SHA"
+
+          git merge-base --is-ancestor \
+            "$PROD_SHA" "$QA_SHA" || {
+              echo "QA is not ahead of production"
+              exit 1
+            }
+
+          git push origin \
+            "$QA_SHA:refs/heads/release/prod"
+
+      - name: Deployment summary
+        run: |
+          echo "Production branch updated"
+          git ls-remote origin refs/heads/release/prod
