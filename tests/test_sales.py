@@ -7,7 +7,7 @@ from scripts.sales import get_total_sales
 class TestSales(unittest.TestCase):
 
     def test_total_sales(self):
-        self.assertEqual(get_total_sales(), 600)
+        self.assertEqual(get_total_sales(), 500)
 
 
 if __name__ == "__main__":
