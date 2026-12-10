@@ -17,7 +17,7 @@ def get_total_sales():
         """)
 
         result = conn.execute(
-            "SELECT SUM(amount) FROM sales"
+            "SELECT SUM(amount) FROM sales where amount >=200"
         ).fetchone()
 
         return result[0]
